@@ -7,7 +7,7 @@ Application web de comptage de points pour les fléchettes, en français. Tout e
 - **Jeu classique** : Partie simple, Cricket
 - **Mini jeux > Classiques** : Killer, Contre la montre, Course au zéro
 - **Mini jeux > Happy Hour (18+)** : Le Défi du Maître
-- Quitter un jeu supprime la partie en cours.
+- Quitter un jeu supprime la partie en cours. Recharger ou fermer la page la conserve (`fl-partie` dans localStorage, écrit à chaque `render()`) ; les chronos continuent de tourner.
 - Avant une partie à plusieurs : ordre choisi (flèche ↑) ou aléatoire.
 
 ## Règles
