@@ -67,14 +67,12 @@ function noms(){
   if(document.getElementById("ord").value=="a")for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}
   return l;
 }
-const KEY="killer-v2",app=document.getElementById("app");
+const app=document.getElementById("app");
 let G=null,H=[],V="accueil";
 const go=v=>{
-  G=null;H=[];J={simple:null,cricket:null};HJ={simple:[],cricket:[]};D=null;HD=[];info="";M=1;stopC();stopR();save();keep();
+  G=null;H=[];J={simple:null,cricket:null};HJ={simple:[],cricket:[]};D=null;HD=[];info="";M=1;stopC();stopR();
   V=v;render();scrollTo(0,0);
 };
-try{G=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
 const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const WHEEL=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const best=p=>Math.max(...p.z);
@@ -87,7 +85,7 @@ function draw(){
 function start(){
   const names=noms();
   if(names.length<2){document.getElementById("err").textContent="Saisis au moins 2 noms.";return}
-  G={p:names.map(n=>({n,hp:301,z:[]})),r:1,c:0,d:[],end:false};H=[];draw();save();render();
+  G={p:names.map(n=>({n,hp:301,z:[]})),r:1,c:0,d:[],end:false};H=[];draw();render();
 }
 function throwDart(type,i,n,m){
   if(G.d.length>=3||G.end)return;
@@ -99,30 +97,28 @@ function throwDart(type,i,n,m){
   if(type=="b"){G.p.forEach(p=>{if(p!=me&&p.hp>0)hit(p,i)});txt=(i==20?"Double bulle":"Bulle")+" : adversaires −"+i}
   G.d.push(txt);
   if(alive().length==1)G.end=true;
-  save();render();showKO(G.c,kos);
+  render();showKO(G.c,kos);
 }
 function next(){
   H.push(JSON.stringify(G));
   let i=G.p.findIndex((p,k)=>k>G.c&&p.hp>0);
   if(i<0){
-    if(G.r==10){G.end=true;save();render();return}
+    if(G.r==10){G.end=true;render();return}
     G.r++;draw();i=G.p.findIndex(p=>p.hp>0);
   }
-  G.c=i;G.d=[];G.s=0;G.dmg={};save();render();scrollTo(0,0);
+  G.c=i;G.d=[];G.s=0;G.dmg={};render();scrollTo(0,0);
 }
-function undo(){if(H.length){G=JSON.parse(H.pop());save();render()}}
-function quit(){G=null;H=[];save();render()}
+function undo(){if(H.length){G=JSON.parse(H.pop());render()}}
+function quit(){G=null;H=[];render()}
 const btn=(label,call,cls,off)=>`<button class="${cls||""}" onclick="${call}" ${off?"disabled":""}>${label}</button>`;
-const CK="flechettes-classique-v1",NB=[15,16,17,18,19,20,25];
+const NB=[15,16,17,18,19,20,25];
 let J={simple:null,cricket:null},HJ={simple:[],cricket:[]},M=1;
-try{J=JSON.parse(localStorage.getItem(CK))||J}catch(e){}
-const keep=()=>{try{localStorage.setItem(CK,JSON.stringify(J))}catch(e){}};
 function startJ(){
   const names=noms();
   const min=V=="cricket"?2:1;
   if(names.length<min){document.getElementById("err").textContent="Saisis au moins "+min+" nom(s).";return}
   const s=V=="simple"?+document.getElementById("sc").value:0,dbl=V=="simple"&&document.getElementById("fi").value=="d";
-  J[V]={p:names.map(n=>({n,s,m:[0,0,0,0,0,0,0]})),c:0,d:[],dbl,depart:s,debut:s,over:false,win:null};HJ[V]=[];M=1;keep();render();
+  J[V]={p:names.map(n=>({n,s,m:[0,0,0,0,0,0,0]})),c:0,d:[],dbl,depart:s,debut:s,over:false,win:null};HJ[V]=[];M=1;render();
 }
 function dart(n){
   const g=J[V],p=g.p[g.c];
@@ -141,14 +137,14 @@ function dart(n){
     if(full(p)&&p.s>=max)g.win=g.c;
     else if(g.p.every(full))g.win=g.p.findIndex(q=>q.s==max);
   }
-  g.d.push(t);M=1;keep();render();
+  g.d.push(t);M=1;render();
 }
 function nextJ(){
   const g=J[V];HJ[V].push(JSON.stringify(g));
-  g.c=(g.c+1)%g.p.length;g.d=[];g.over=false;g.debut=g.p[g.c].s;M=1;keep();render();
+  g.c=(g.c+1)%g.p.length;g.d=[];g.over=false;g.debut=g.p[g.c].s;M=1;render();
 }
-function undoJ(){if(HJ[V].length){J[V]=JSON.parse(HJ[V].pop());keep();render()}}
-function quitJ(){J[V]=null;HJ[V]=[];keep();render()}
+function undoJ(){if(HJ[V].length){J[V]=JSON.parse(HJ[V].pop());render()}}
+function quitJ(){J[V]=null;HJ[V]=[];render()}
 const mult=k=>{M=k;render()};
 function renderJ(){
   const g=J[V],S=V=="simple",titre=S?"Partie simple":"Cricket";
@@ -233,13 +229,14 @@ let C={t:30,on:false,fin:false,fin_a:0,pts:[]},TM=null;
 function stopC(){clearInterval(TM);C={t:C.t,on:false,fin:false,fin_a:0,pts:[]}}
 const reste=()=>Math.max(0,(C.fin_a-Date.now())/1000);
 function startC(){
-  stopC();M=1;C.on=true;C.fin_a=Date.now()+C.t*1000;
-  TM=setInterval(()=>{
+  stopC();M=1;C.on=true;C.fin_a=Date.now()+C.t*1000;minuteur();render();
+}
+function minuteur(){
+  clearInterval(TM);TM=setInterval(()=>{
     const el=document.getElementById("chrono"),r=reste();
     if(el)el.textContent=Math.ceil(r)+" s";
     if(!r){clearInterval(TM);C.on=false;C.fin=true;render();scrollTo(0,0)}
   },100);
-  render();
 }
 function coup(n){if(!C.on||!reste())return;C.pts.push(M*n);M=1;render()}
 function renderC(){
@@ -359,7 +356,28 @@ function suivi(){
   if(lignes.length)A[U].parties[e.id]={jeu,l:lignes};else if(A[U].parties[e.id])delete A[U].parties[e.id];else return;
   ecrire();
 }
-function render(){rendu();suivi()}
+function render(){rendu();suivi();sauver()}
+const SAUVE="fl-partie";
+const enJeu=()=>V=="killer"?G:V=="simple"||V=="cricket"?J[V]:V=="defi"?D:V=="chrono"?C.on||C.fin:V=="course"?R.on||R.fin:null;
+function sauver(){
+  try{
+    if(enJeu())localStorage.setItem(SAUVE,JSON.stringify({V,G,J,D,C,R,M,H,HJ,HD,info,QUI,date:Date.now()}));
+    else localStorage.removeItem(SAUVE);
+  }catch(e){}
+}
+function reprendre(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAUVE));
+    // Une course au zéro laissée plus d’une heure n’a plus de temps valable.
+    if(s&&!(s.V=="course"&&s.R.on&&Date.now()-s.date>36e5)){
+      ({V,G,J,D,C,R,M,H,HJ,HD,info,QUI}={V,G,J,D,C,R,M,H,HJ,HD,info,QUI,...s});
+      majeur=V=="defi";
+      if(C.on){if(reste())minuteur();else{C.on=false;C.fin=true}}
+      if(R.on)tic();
+    }
+    render();
+  }catch(e){go("accueil")}
+}
 majListe();
 const LOGO='<div class="logo"><h1><svg viewBox="0 0 640 220" role="img" aria-label="Fléchemaster"><g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M14 16H156L262 94V128L156 204H14L90 110Z"/><path d="M40 103L440 86Q466 108 440 134L40 117Q30 110 40 103M460 103L596 105L628 117L460 118"/></g><text transform="skewX(-10)" x="68" y="142" textLength="540" lengthAdjust="spacingAndGlyphs" font-family="Permanent Marker,Impact,sans-serif" font-size="88" fill="#fff" stroke="#000" stroke-width="9" paint-order="stroke">FLÉCHEMASTER</text><g fill="none" stroke-linecap="round"><path stroke="#000" stroke-width="13" d="M150 112L215 109M350 90L405 88M330 129L385 131"/><path stroke="#fff" stroke-width="7" d="M138 112.5L228 108.5M338 90.4L418 87M318 129L398 132"/></g></svg></h1></div>';
 function bust(){
@@ -403,7 +421,7 @@ function rendu(){
   if(!G.end)h+=btn("Abandonner la partie","this.textContent=='Confirmer l’abandon'?quit():this.textContent='Confirmer l’abandon'","wide");
   app.innerHTML=h;
 }
-render();
+reprendre();
 const bt=document.getElementById("theme"),racine=document.documentElement;
 const theme=s=>{racine.classList.toggle("sombre",s);bt.textContent=s?"☀ Mode clair":"☾ Mode sombre"};
 let sombre=false;
