@@ -17,7 +17,7 @@ Installable sur l’écran d’accueil : `manifest.webmanifest`, `sw.js` (hors c
 
 ## Règles
 ### Partie simple
-1 à 4 joueurs ; 101, 201, 301, 401 ou 501 ; finish simple ou double. Dépassement : bust, salve annulée (en finish double, rester à 1 aussi).
+1 à 4 joueurs ; 101, 201, 301, 401 ou 501 ; finish simple (dernier coup simple), double (dernier coup double) ou master (dernier coup simple, double ou triple) ; bulle = simple, double bulle = double. Dépassement ou mauvais dernier coup : bust, salve annulée (en finish double, rester à 1 aussi). Dès qu’un finish est possible avec les fléchettes restantes de la salve, jusqu’à 3 combinaisons sont proposées, la plus facile d’abord (`finishs()`).
 
 ### Cricket
 2 à 4 joueurs ; 15 à 20 et bulle ; 3 marques pour fermer. Les marques en trop rapportent des points tant qu'un adversaire n'a pas fermé. Victoire : tout fermé et en tête ou à égalité, sinon la partie continue.

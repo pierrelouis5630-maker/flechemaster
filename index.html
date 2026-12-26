@@ -53,6 +53,8 @@ select{display:block;width:100%;padding:10px;margin:4px 0 8px;font:inherit;backg
 .barre{max-width:640px;margin:auto;padding:10px 16px 0;text-align:right}
 #theme{font-size:1rem;padding:6px 12px}
 button{touch-action:manipulation}
+.fin{background:var(--card);border-left:8px solid var(--green);border-radius:6px;padding:8px 12px;margin:8px 0 12px}
+.fin span{display:block;font:700 1.35rem "Barlow Condensed",sans-serif}.fin span:nth-of-type(n+2){font-size:1.1rem;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -121,12 +123,32 @@ function quit(){G=null;H=[];render()}
 const btn=(label,call,cls,off)=>`<button class="${cls||""}" onclick="${call}" ${off?"disabled":""}>${label}</button>`;
 const NB=[15,16,17,18,19,20,25];
 let J={simple:null,cricket:null},HJ={simple:[],cricket:[]},M=1;
+// Finish : "s" = dernier coup simple, "d" = double, "m" = master (simple, double ou triple).
+const FINISH={s:"simple",d:"double",m:"master"};
+const finish=g=>g.fin??(g.dbl?"d":"m"); // les parties sauvegardées avant le master out n’ont que "dbl"
+const finitBien=(f,m)=>f=="m"||m==(f=="d"?2:1);
+const nomCoup=(m,n)=>n==25?(m==2?"Double bulle":"Bulle"):lab(m,n);
+// Chaque coup a un coût de difficulté ; on propose les combinaisons les moins coûteuses.
+const COUPS=[1,2,3].flatMap(m=>[...Array.from({length:20},(_,i)=>i+1),25].filter(n=>m<3||n<25).map(n=>({m,n,v:m*n,
+  c:n==25?(m==2?5.5:3.5):m==1?2+(20-n)/100:m==3?4+(20-n)/20:4+({20:0,16:.1,8:.2,18:.3,12:.3,10:.3,4:.4}[n]??(n%2?.8:.5))})));
+function finishs(reste,flechettes,f){
+  const l=[],fins=COUPS.filter(x=>finitBien(f,x.m));
+  const essai=(debut,r)=>fins.forEach(x=>{if(x.v==r)l.push([...debut,x])});
+  essai([],reste);
+  if(flechettes>1)COUPS.forEach(a=>{
+    essai([a],reste-a.v);
+    if(flechettes>2)COUPS.forEach(b=>{if(b.v<a.v||(b.v==a.v&&b.m<=a.m))essai([a,b],reste-a.v-b.v)});
+  });
+  const cout=t=>t.reduce((s,x)=>s+x.c,0);
+  const vus=new Set(),cle=t=>t.map(x=>nomCoup(x.m,x.n)).sort().join(); // même combinaison dans un autre ordre
+  return l.sort((a,b)=>cout(a)-cout(b)||a.length-b.length).filter(t=>!vus.has(cle(t))&&vus.add(cle(t))).slice(0,3);
+}
 function startJ(){
   const names=noms();
   const min=V=="cricket"?2:1;
   if(names.length<min){document.getElementById("err").textContent="Saisis au moins "+min+" nom(s).";return}
-  const s=V=="simple"?+document.getElementById("sc").value:0,dbl=V=="simple"&&document.getElementById("fi").value=="d";
-  J[V]={p:names.map(n=>({n,s,m:[0,0,0,0,0,0,0]})),c:0,d:[],dbl,depart:s,debut:s,over:false,win:null};HJ[V]=[];M=1;render();
+  const s=V=="simple"?+document.getElementById("sc").value:0,fin=V=="simple"?document.getElementById("fi").value:null;
+  J[V]={p:names.map(n=>({n,s,m:[0,0,0,0,0,0,0]})),c:0,d:[],fin,depart:s,debut:s,over:false,win:null};HJ[V]=[];M=1;render();
 }
 function dart(n){
   const g=J[V],p=g.p[g.c];
@@ -136,7 +158,8 @@ function dart(n){
   let t=!n?"Raté":n==25?(m==2?"Double bulle":"Bulle"):["","","D","T"][m]+n;
   if(V=="simple"){
     const r=p.s-v;
-    if(r<0||(g.dbl&&(r==1||(r==0&&m!=2)))){p.s=g.debut;g.over=true;t+=" : dépassé, salve annulée";bust()}
+    const f=finish(g),mauvais=r==0&&!finitBien(f,m);
+    if(r<0||mauvais||(f=="d"&&r==1)){p.s=g.debut;g.over=true;t+=mauvais?" : il fallait finir sur un "+FINISH[f]+", salve annulée":r==1?" : impossible de finir à 1, salve annulée":" : dépassé, salve annulée";bust()}
     else{p.s=r;if(!r)g.win=g.c}
   }else if(n){
     const k=NB.indexOf(n),add=Math.min(3-p.m[k],m);p.m[k]+=add;
@@ -159,15 +182,17 @@ function renderJ(){
   let h=btn("← Jeu classique","go('classique')")+"<h1>"+titre+"</h1>";
   if(!g){
     h+=[1,2,3,4].map(k=>champ(k,S?1:2)).join("")+ORDRE;
-    if(S)h+=`<label>Score de départ<select id="sc">${[101,201,301,401,501].map(x=>`<option${x==301?" selected":""}>${x}</option>`).join("")}</select></label><label>Finish<select id="fi"><option value="s">Simple</option><option value="d">Double</option></select></label>`;
+    if(S)h+=`<label>Score de départ<select id="sc">${[101,201,301,401,501].map(x=>`<option${x==301?" selected":""}>${x}</option>`).join("")}</select></label><label>Finish<select id="fi"><option value="s">Simple (dernier coup simple)</option><option value="d">Double (dernier coup double)</option><option value="m">Master (simple, double ou triple)</option></select></label>`;
     app.innerHTML=h+'<small id="err" role="alert"></small>'+btn("Commencer la partie","startJ()","red wide");return;
   }
   const off=g.over||g.win!==null||g.d.length>=3;
-  if(S)h+=`<p>Finish ${g.dbl?"double":"simple"}</p>`;
+  if(S)h+=`<p>Finish ${FINISH[finish(g)]}</p>`;
   h+=g.win!==null?`<h2>${esc(g.p[g.win].n)} gagne !</h2>`:`<h2>À ${esc(g.p[g.c].n)} de jouer</h2>`;
   h+=g.p.map((p,i)=>`<div class="p ${i==g.c?"cur":""}" style="border-left-color:${COL[i]}"><div><b>${esc(p.n)}</b>${S?"":`<small>${NB.map((n,k)=>(n==25?"Bulle":n)+" "+["·","/","X","Ⓧ"][p.m[k]]).join(" &nbsp; ")}</small>`}</div><span class="big">${p.s}</span></div>`).join("");
   h+=`<p>Fléchettes : ${g.d.join(", ")||"aucune"}</p>`;
   if(!off){
+    const fs=S?finishs(g.p[g.c].s,3-g.d.length,finish(g)):[];
+    if(fs.length)h+=`<div class="fin" role="status"><b>Finish possible</b>${fs.map(t=>`<span>${t.map(x=>nomCoup(x.m,x.n)).join(" → ")}</span>`).join("")}</div>`;
     h+=`<div class="grid">${["Simple","Double","Triple"].map((x,i)=>btn(x,`mult(${i+1})`,M==i+1?"green":"")).join("")}</div>`;
     const nums=S?Array.from({length:20},(_,i)=>i+1):NB.slice(0,6);
     h+=`<div class="grid" style="grid-template-columns:repeat(${S?5:3},1fr)">${nums.map(n=>btn(n,`dart(${n})`)).join("")}</div>`;
