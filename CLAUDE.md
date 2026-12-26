@@ -1,6 +1,8 @@
 # Fléchemaster : reprise du projet
 
-Application web de comptage de points pour les fléchettes, en français. Tout est dans `index.html` (HTML, CSS et JavaScript sans dépendance ni build ; polices Google Fonts).
+Application web de comptage de points pour les fléchettes, en français. Tout le code est dans `index.html` (HTML, CSS et JavaScript sans dépendance ni build ; polices Google Fonts).
+
+Installable sur l’écran d’accueil : `manifest.webmanifest`, `sw.js` (hors connexion, réseau d’abord ; changer `CACHE` si une icône ou le manifeste change) et icônes PNG générées depuis `icon.svg`.
 
 ## Navigation
 - **Accueil** : logo, Jeu classique, Mini jeux, Se connecter / Mon compte

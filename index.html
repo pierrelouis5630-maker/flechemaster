@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fléchemaster</title>
 <meta name="claude:search" content="Fléchemaster, application de fléchettes avec un accueil : jeu classique (partie simple de 101 à 501, Cricket) et mini jeux, dont le Killer, compteur de points de 2 à 4 joueurs en 10 tours avec numéros voisins tirés au sort, soin, bulle et KO.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#e1e0e0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fléchemaster">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f5f2;--card:#fff;--ink:#14231c;--mute:#5b6b62;--line:#cdd6d0;--red:#b3202c;--green:#0d7248;--on:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c16;--card:#182a21;--ink:#eef3ef;--mute:#9db0a4;--line:#31473b;--red:#d2404b;--green:#1f8d5d}}
@@ -45,6 +52,7 @@ select{display:block;width:100%;padding:10px;margin:4px 0 8px;font:inherit;backg
 :root.sombre.sombre{color-scheme:dark;--bg:#121413;--card:#1f2422;--ink:#f1f0ee;--mute:#aab3ae;--line:#3a423e;--red:#c8333f;--green:#14855a}
 .barre{max-width:640px;margin:auto;padding:10px 16px 0;text-align:right}
 #theme{font-size:1rem;padding:6px 12px}
+button{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -423,11 +431,12 @@ function rendu(){
 }
 reprendre();
 const bt=document.getElementById("theme"),racine=document.documentElement;
-const theme=s=>{racine.classList.toggle("sombre",s);bt.textContent=s?"☀ Mode clair":"☾ Mode sombre"};
+const theme=s=>{racine.classList.toggle("sombre",s);bt.textContent=s?"☀ Mode clair":"☾ Mode sombre";document.querySelector("meta[name=theme-color]").content=s?"#121413":"#e1e0e0"};
 let sombre=false;
 try{sombre=localStorage.getItem("fl-theme")=="sombre"}catch(e){}
 theme(sombre);
 bt.onclick=()=>{sombre=!sombre;theme(sombre);try{localStorage.setItem("fl-theme",sombre?"sombre":"clair")}catch(e){}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
