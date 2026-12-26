@@ -4,6 +4,9 @@ Application web de comptage de points pour les fléchettes, en français. Tout l
 
 Installable sur l’écran d’accueil : `manifest.webmanifest`, `sw.js` (hors connexion, réseau d’abord ; changer `CACHE` si une icône ou le manifeste change) et icônes PNG générées depuis `icon.svg`.
 
+## Façon de travailler
+- Après chaque modification testée : commit et push sur `main`, sans redemander. Le site GitHub Pages (https://pierrelouis5630-maker.github.io/flechemaster/) se met alors à jour.
+
 ## Navigation
 - **Accueil** : logo, Jeu classique, Mini jeux, Se connecter / Mon compte
 - **Jeu classique** : Partie simple, Cricket
@@ -48,6 +51,5 @@ Stockage **local uniquement** (localStorage, mot de passe haché en PBKDF2) : pa
 
 ## État et suites possibles
 - La charte graphique du reste du site est à approfondir.
-- Les parcours à l'écran (connexion, statistiques, mode sombre, logo) n'ont pas été testés dans un navigateur : à vérifier en premier.
-- Dépôt GitHub à créer par l'utilisateur, puis GitHub Pages (Settings > Pages, branche `main`, racine).
+- Restent à tester : déconnexion puis reconnexion, animations de KO et de boxeur, installation sur un vrai téléphone.
 - Idées évoquées, non décidées : logo exporté de Canva, confirmation avant de quitter une partie, comptes en ligne.
